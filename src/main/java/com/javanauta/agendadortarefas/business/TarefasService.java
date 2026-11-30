@@ -1,6 +1,6 @@
 package com.javanauta.agendadortarefas.business;
 
-import com.javanauta.agendadortarefas.business.dto.TarefasDTO;
+import com.javanauta.agendadortarefas.business.dto.TarefasDTORecord;
 import com.javanauta.agendadortarefas.business.mapper.TarefaUpdateConverter;
 import com.javanauta.agendadortarefas.business.mapper.TarefasConverter;
 import com.javanauta.agendadortarefas.infrastructure.entity.TarefasEntity;
@@ -23,22 +23,17 @@ public class TarefasService {
     private final JwtUtil jwtUtil;
     private final TarefaUpdateConverter tarefaUpdateConverter;
 
-    public TarefasDTO gravarTarefa(String token, TarefasDTO dto) {
+    public TarefasDTORecord gravarTarefa(String token, TarefasDTORecord dto) {
 
         // Extrai o e-mail do usuário autenticado através do token JWT.
         String email = jwtUtil.extrairEmailToken(token.substring(7));
 
-        // Define no DTO o e-mail do usuário que criou a tarefa.
-        dto.setEmailUsuario(email);
-
-        // Define a data e hora atual como data de criação da tarefa.
-        dto.setDataCriacao(LocalDateTime.now());
-
-        // Define a tarefa inicialmente como pendente de notificação.
-        dto.setStatusNotificacaoEnum(StatusNotificacaoEnum.PENDENTE);
+       TarefasDTORecord dtoFinal = new TarefasDTORecord(null,
+               dto.nomeTarefa(),dto.descricao(),LocalDateTime.now(),
+               dto.dataEvento(),email,null,StatusNotificacaoEnum.PENDENTE);
 
         // Converte o DTO recebido para uma Entity antes de salvar no banco.
-        TarefasEntity entity = tarefaConverter.paraTarefaEntity(dto);
+        TarefasEntity entity = tarefaConverter.paraTarefaEntity(dtoFinal);
 
         // Salva a tarefa no banco e converte a Entity salva novamente para DTO.
         return tarefaConverter.paraTarefaDTO(tarefasRepository.save(entity));
@@ -48,13 +43,14 @@ public class TarefasService {
 
 
     // Busca as tarefas agendadas dentro do período informado.
-    public List<TarefasDTO> buscaTarefasAgendadasPorPeriodo(
+    public List<TarefasDTORecord> buscaTarefasAgendadasPorPeriodo(
             LocalDateTime dataInicial,
             LocalDateTime dataFinal) {
 
         // Busca no banco e converte a lista de Entity para DTO.
-        return tarefaConverter.paraListaTarefasDTO(
-                tarefasRepository.findByDataEventoBetween(dataInicial, dataFinal)
+        return tarefaConverter.paraListaTarefasDTORecord(
+                tarefasRepository.findByDataEventoBetweenAndStatusNotificacaoEnum
+                        (dataInicial, dataFinal, StatusNotificacaoEnum.PENDENTE)
         );
     }
 
@@ -62,7 +58,7 @@ public class TarefasService {
 
 
     // Busca as tarefas pertencentes ao usuário autenticado.
-    public List<TarefasDTO> buscaTarefasPorEmail(String token) {
+    public List<TarefasDTORecord> buscaTarefasPorEmail(String token) {
 
         // Extrai o e-mail do usuário através do token JWT.
         String email = jwtUtil.extrairEmailToken(token.substring(7));
@@ -71,7 +67,7 @@ public class TarefasService {
         List<TarefasEntity> listaTarefas = tarefasRepository.findByEmailUsuario(email);
 
         // Converte a lista de Entity para DTO antes de retornar.
-        return tarefaConverter.paraListaTarefasDTO(listaTarefas);
+        return tarefaConverter.paraListaTarefasDTORecord(listaTarefas);
     }
 
 
@@ -95,7 +91,7 @@ public class TarefasService {
 
 
     // Atualiza o status de notificação de uma tarefa.
-    public TarefasDTO alteraStatus(StatusNotificacaoEnum status, String id) {
+    public TarefasDTORecord alteraStatus(StatusNotificacaoEnum status, String id) {
         try {
 
             // Busca a tarefa pelo ID ou lança uma exceção se não existir.
@@ -123,7 +119,7 @@ public class TarefasService {
 
 
     // Atualiza os dados de uma tarefa pelo ID.
-    public TarefasDTO updateTarefas(TarefasDTO dto, String id) {
+    public TarefasDTORecord updateTarefas(TarefasDTORecord dto, String id) {
         try {
 
             // Busca a tarefa pelo ID ou lança uma exceção se não existir.
