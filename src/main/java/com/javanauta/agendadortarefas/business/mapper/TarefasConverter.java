@@ -1,10 +1,9 @@
 
 package com.javanauta.agendadortarefas.business.mapper;
 
-import com.javanauta.agendadortarefas.business.dto.TarefasDTO;
+import com.javanauta.agendadortarefas.business.dto.TarefasDTORecord;
 import com.javanauta.agendadortarefas.infrastructure.entity.TarefasEntity;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
 import java.util.List;
 
@@ -13,16 +12,16 @@ import java.util.List;
 public interface TarefasConverter {
 
     // Converte os dados do DTO para uma Entity.
-    TarefasEntity paraTarefaEntity(TarefasDTO dto);
+    TarefasEntity paraTarefaEntity(TarefasDTORecord dto);
 
     // Converte os dados da Entity para um DTO.
-    TarefasDTO paraTarefaDTO(TarefasEntity entity);
+    TarefasDTORecord paraTarefaDTO(TarefasEntity entity);
 
     // Converte lista de tarefas DTO para uma de Entities.
-    List<TarefasEntity> paraListaTarefasEntity(List<TarefasDTO> dto);
+    List<TarefasEntity> paraListaTarefasEntity(List<TarefasDTORecord> dto);
 
     // Converte uma lista de tarefa Entities para uma de DTOs.
-    List<TarefasDTO> paraListaTarefasDTO(List<TarefasEntity> entities);
+    List<TarefasDTORecord> paraListaTarefasDTORecord(List<TarefasEntity> entities);
 
 
 }
