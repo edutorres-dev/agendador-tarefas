@@ -1,9 +1,8 @@
 package com.javanauta.agendadortarefas.controller;
 
 import com.javanauta.agendadortarefas.business.TarefasService;
-import com.javanauta.agendadortarefas.business.dto.TarefasDTO;
+import com.javanauta.agendadortarefas.business.dto.TarefasDTORecord;
 import com.javanauta.agendadortarefas.infrastructure.enums.StatusNotificacaoEnum;
-import com.javanauta.agendadortarefas.infrastructure.exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -22,8 +21,8 @@ public class TarefasController {
 
     // Endpoint responsável por cadastrar uma nova tarefa.
     @PostMapping
-    public ResponseEntity<TarefasDTO> gravarTarefas(
-            @RequestBody TarefasDTO dto,
+    public ResponseEntity<TarefasDTORecord> gravarTarefas(
+            @RequestBody TarefasDTORecord dto,
             @RequestHeader("Authorization") String token) {
 
         // Envia o DTO e o token para o Service realizar o cadastro.
@@ -35,7 +34,7 @@ public class TarefasController {
 
     // Busca as tarefas agendadas dentro do período informado.
     @GetMapping("/eventos")
-    public ResponseEntity<List<TarefasDTO>> buscaListaDeTarefasPorPeriodo(
+    public ResponseEntity<List<TarefasDTORecord>> buscaListaDeTarefasPorPeriodo(
 
             // Recebe a data e hora inicial no formato ISO.
             @RequestParam
@@ -56,11 +55,11 @@ public class TarefasController {
 
     // Busca todas as tarefas vinculadas ao usuário autenticado.
     @GetMapping
-    public ResponseEntity<List<TarefasDTO>> buscaTarefasPorEmail(
+    public ResponseEntity<List<TarefasDTORecord>> buscaTarefasPorEmail(
             @RequestHeader("Authorization") String token) {
 
         // Envia o token para o Service identificar o usuário e buscar suas tarefas.
-        List<TarefasDTO> tarefas = tarefasService.buscaTarefasPorEmail(token);
+        List<TarefasDTORecord> tarefas = tarefasService.buscaTarefasPorEmail(token);
 
         return ResponseEntity.ok(tarefas);
     }
@@ -81,7 +80,7 @@ public class TarefasController {
 
     // Endpoint responsável por alterar o status da notificação.
     @PatchMapping
-    public ResponseEntity<TarefasDTO> alteraStatusNotificacao(
+    public ResponseEntity<TarefasDTORecord> alteraStatusNotificacao(
             @RequestParam("status") StatusNotificacaoEnum status,
             @RequestParam("id") String id) {
 
@@ -94,8 +93,8 @@ public class TarefasController {
 
     // Endpoint responsável por atualizar os dados da tarefa.
     @PutMapping
-    public ResponseEntity<TarefasDTO> updateTarefas(
-            @RequestBody TarefasDTO dto,
+    public ResponseEntity<TarefasDTORecord> updateTarefas(
+            @RequestBody TarefasDTORecord dto,
             @RequestParam("id") String id) {
 
         // Envia o DTO e o ID para o Service atualizar a tarefa.
