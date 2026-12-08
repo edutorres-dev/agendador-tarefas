@@ -4,9 +4,11 @@ package com.javanauta.agendadortarefas.infrastructure.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.nio.charset.StandardCharsets;
+import javax.crypto.SecretKey;
+import java.util.Base64;
 import java.util.Date;
 
 /*
@@ -17,12 +19,15 @@ Classe responsável por criar, ler e validar tokens JWT.
 @Service
 public class JwtUtil {
 
-    // Chave secreta utilizada para assinar e validar o JWT.
-    // IMPORTANTE: em produção, essa chave não deve ficar diretamente
-    // no código. O ideal é utilizar uma variável de ambiente.
-    private final String secretKey = "sua-chave-secreta-super-segura-que-deve-ser-bem-longa";
+    // Chave secreta utilizada para assinar e validar os tokens JWT.
+    @Value("${jwt.secret}")
+    private String secretKey;
 
+    private SecretKey getSecretKey(){
+        byte[] key = Base64.getDecoder().decode(secretKey);
+        return Keys.hmacShaKeyFor(key);
 
+    }
     //Claims são as informações/dados armazenados dentro de
     // um JWT sobre o usuário ou sobre o próprio token.
 
@@ -30,11 +35,18 @@ public class JwtUtil {
     // Também verifica a assinatura do token usando a chave secreta.
     public Claims extractClaims(String token) {
         return Jwts.parser()
-                // Informa a chave usada para verificar a assinatura do JWT.
-                .setSigningKey(Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8))) // Define a chave secreta para validar a assinatura do token
-                .build() // Constrói o parser responsável por analisar o token.
-                .parseClaimsJws(token) // Analisa o token JWT e obtém as claims
-                .getBody(); // Retorna o corpo das claims (Retorna o conteúdo do token.)
+
+                // Define a chave secreta utilizada para verificar a assinatura do token.
+                .verifyWith(getSecretKey())
+
+                // Constrói o parser responsável por analisar o JWT.
+                .build()
+
+                // Analisa o token e verifica sua estrutura, assinatura e validade temporal.
+                .parseSignedClaims(token)
+
+                // Retorna o corpo do token, onde estão armazenadas as claims.
+                .getPayload();
     }
 
     // Extrai o nome de usuário do token JWT
